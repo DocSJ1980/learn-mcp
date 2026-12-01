@@ -1,3 +1,4 @@
+https://learn-mcp-step-01.iffybutt1990.workers.dev
 # Step 01: Hello World notes
 
 **Live MCP URL:** _not deployed yet_. After `pnpm run deploy` it will be `https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp`.
