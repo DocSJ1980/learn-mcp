@@ -17,3 +17,6 @@ coverage/
 
 # OS and editor clutter
 .DS_Store
+
+# Local Codex config (holds this fork's server URL)
+.codex/

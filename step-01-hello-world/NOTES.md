@@ -1,7 +1,6 @@
-https://learn-mcp-step-01.iffybutt1990.workers.dev
 # Step 01: Hello World notes
 
-**Live MCP URL:** _not deployed yet_. After `pnpm run deploy` it will be `https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp`.
+**Live MCP URL:** https://learn-mcp-step-01.iffybutt1990.workers.dev/mcp. 
 
 A minimal remote MCP server on Cloudflare Workers with two tools, `greet` and `get_time`, served over Streamable HTTP at `/mcp` by Cloudflare's stateless `createMcpHandler` (`agents/mcp/server`) and MCP SDK v2 (`@modelcontextprotocol/server`).
 
