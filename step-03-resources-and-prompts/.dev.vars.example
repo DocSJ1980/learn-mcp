@@ -1,0 +1,2 @@
+# Step 03 needs no secrets yet. Copy this file to .dev.vars when a later step adds one.
+# Never commit .dev.vars.
