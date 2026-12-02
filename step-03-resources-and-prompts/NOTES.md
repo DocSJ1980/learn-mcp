@@ -12,7 +12,7 @@ The step 02 account-notes server, now reachable all three MCP ways:
 
 When `create_note` or `delete_note` changes the notes, the server sends `notifications/resources/list_changed` through the handler's `notify` controls.
 
-It was built beautifully but had a hard time getting it working claude desktop, when i added through plugins from claude desktop only 4 tools showed by prompts and resources did not show, however adding through `claude mcp add --transport http -s user learn-mcp-step-03 https://learn-mcp-step-03.iffybutt1990.workers.dev/mcp` resolved the issue and all tools were available. Chatgpt setup did not cause much trouble and everything worked out of the box after adding through plugins/add custom mcp server.
+It was built beautifully but had a hard time getting it working claude desktop, when i added through plugins from claude desktop only 4 tools showed but prompts and resources did not show, however adding through `claude mcp add --transport http -s user learn-mcp-step-03 https://learn-mcp-step-03.iffybutt1990.workers.dev/mcp` resolved the issue and all tools were available. Chatgpt setup did not cause much trouble and everything worked out of the box after adding through plugins/add custom mcp server.
 
 ## Choices I made
 
