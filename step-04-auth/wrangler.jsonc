@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Node.js compatibility is on by default from 2026-08-04, so no nodejs_compat flag.
+  "compatibility_date": "2026-12-02",
+  "observability": { "enabled": true },
+  "vars": {
+    // The public address of this Worker. Better Auth uses it as the OAuth issuer, and
+    // `${BETTER_AUTH_URL}/mcp` is the resource every access token is bound to.
+    // .dev.vars overrides it with http://localhost:8787 for local development.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.iffybutt1990.workers.dev"
+  },
+  // The notes live in Workers KV, which every copy of the Worker can read.
+  // Never keep them in the Worker's memory: the next call may reach another copy.
+  "kv_namespaces": [
+    {
+      // Create with: pnpm exec wrangler kv namespace create NOTES_STEP_04, then paste its id here.
+      // A namespace id is not a secret; it only works with this account's credentials.
+      "binding": "NOTES",
+      "id": "799db058176544edb72191582fc73d5f"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, companies, members, OAuth clients, consents
+  // and the signing keys. Business data never goes here.
+  "d1_databases": [
+    {
+      // Create with: pnpm exec wrangler d1 create learn-mcp-step-04-auth, then paste its id here.
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "0b91d6dd-850a-48ee-8192-3217d381d251",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

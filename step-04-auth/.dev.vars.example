@@ -1,0 +1,13 @@
+# Copy this file to .dev.vars for local development. Never commit .dev.vars.
+
+# Local address of `pnpm run dev`. Overrides the deployed URL in wrangler.jsonc.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Signs sessions and encrypts the token-signing keys stored in D1.
+# Generate one with: openssl rand -base64 32
+# In production, set it with: pnpm exec wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+
+# Passwords for the local test users that scripts/seed-test-users.mjs creates.
+# Use throwaway values; they are only for your local server.
+TEST_USER_PASSWORD=replace-with-a-throwaway-password
