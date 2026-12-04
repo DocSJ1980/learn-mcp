@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // Node.js compatibility is on by default from 2026-08-04, so no nodejs_compat flag.
+  "compatibility_date": "2026-12-03",
+  "observability": { "enabled": true },
+  "vars": {
+    // The public address of this Worker. Better Auth uses it as the OAuth issuer, and
+    // `${BETTER_AUTH_URL}/mcp` is the resource every access token is bound to.
+    // .dev.vars overrides it with http://localhost:8787 for local development.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-05.iffybutt1990.workers.dev"
+  },
+  // Business data lives in Neon Postgres. Its connection string is the
+  // DATABASE_URL secret (wrangler secret put DATABASE_URL; .dev.vars locally),
+  // never in this file. Step 6 replaces it with a Hyperdrive binding.
+  // D1 holds auth data only: users, sessions, companies, members, OAuth clients, consents
+  // and the signing keys. Business data never goes here.
+  "d1_databases": [
+    {
+      // Create with: pnpm exec wrangler d1 create learn-mcp-step-05-auth, then paste its id here.
+      "binding": "DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "453affa4-d539-4562-8c5e-4030e65289cc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
