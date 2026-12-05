@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // Node.js compatibility is on by default from 2026-08-04, so no nodejs_compat flag.
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  "vars": {
+    // The public address of this Worker. Better Auth uses it as the OAuth issuer, and
+    // `${BETTER_AUTH_URL}/mcp` is the resource every access token is bound to.
+    // .dev.vars overrides it with http://localhost:8787 for local development.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.iffybutt1990.workers.dev"
+  },
+  // Business data lives in Neon Postgres, reached only through Hyperdrive,
+  // which keeps a pool of warm connections to Neon and lends one to each request.
+  // The config "learn-mcp-step-06" connects as the connector role stockroom_app
+  // (no BYPASSRLS, can't change the schema) to the step-06 branch, the
+  // production branch, and was created with --caching-disabled: a cached result
+  // is keyed by the SQL text and its parameters, not by the company set inside
+  // the transaction, so it could hand one company another's rows (lesson 19.9).
+  // The password lives in the Hyperdrive config, never in this file.
+  // Locally, `pnpm dev` connects straight to the step-06-dev branch instead,
+  // with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from .env.
+  "hyperdrive": [
+    {
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-06 --caching-disabled --connection-string=<stockroom_app's step-06 string>
+      "binding": "HYPERDRIVE",
+      "id": "6478d0ec0f834ebaa17841dce4bd3958"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, companies, members, OAuth clients, consents
+  // and the signing keys. Business data never goes here.
+  "d1_databases": [
+    {
+      // Create with: pnpm exec wrangler d1 create learn-mcp-step-06-auth, then paste its id here.
+      "binding": "DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "339b3d77-3f4f-4840-9f7f-816c0e2e6916",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
