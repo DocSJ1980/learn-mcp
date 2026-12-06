@@ -1,0 +1,88 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // Node.js compatibility is on by default from 2026-08-04, so no nodejs_compat flag.
+  // Today (2026-12-05 UTC) is newer than the newest date the pinned workerd supports,
+  // so this is the latest date the local runtime and tests can run.
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  "vars": {
+    // The public address of this Worker. Better Auth uses it as the OAuth issuer, and
+    // `${BETTER_AUTH_URL}/mcp` is the resource every access token is bound to.
+    // .dev.vars overrides it with http://localhost:8787 for local development.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.iffybutt1990.workers.dev",
+    // Identity providers the operator approves for company single sign-on,
+    // comma-separated origins, e.g. "https://dev-123.okta.com". Empty: no SSO.
+    "SSO_IDP_ORIGINS": "",
+    // "true" on this demo deployment: every new account's company is named
+    // after the email, can be put on the enterprise plan from the sign-up page,
+    // and gets the demo sales data, through the provisioner role
+    // (src/provision.ts); invitations need no email verification. Anything
+    // else switches all of that off (the operator scripts then do it).
+    "DEMO_MODE": "true"
+  },
+  // Business data lives in Neon Postgres, reached only through Hyperdrive,
+  // which keeps a pool of warm connections to Neon and lends one to each request.
+  // The config "learn-mcp-step-07" connects as the connector role stockroom_app
+  // (no BYPASSRLS, can't change the schema) to the step-07 branch, the
+  // production branch, and was created with --caching-disabled: a cached result
+  // is keyed by the SQL text and its parameters, not by the company set inside
+  // the transaction, so it could hand one company another's rows (lesson 19.9).
+  // The password lives in the Hyperdrive config, never in this file.
+  // Locally, `pnpm dev` connects straight to the step-07-dev branch instead,
+  // with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from .env.
+  "hyperdrive": [
+    {
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-07 --caching-disabled --connection-string=<stockroom_app's step-07 string>
+      "binding": "HYPERDRIVE",
+      "id": "9c87150f31a3450f94a3d4c16d361afe"
+    },
+    {
+      // The enterprise tier (TENANCY.md): the retailer's own Neon project,
+      // learn-mcp-retailer, branch step-07, again as stockroom_app and with
+      // caching off. The tenant router reaches it only for a company whose
+      // tenants catalog row names this binding. Locally, `pnpm dev` uses
+      // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_RETAILER from .env.
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-07-retailer --caching-disabled --connection-string=<stockroom_app's string>
+      "binding": "HYPERDRIVE_RETAILER",
+      "id": "e7acd3d915ad4ba3be6f313344496e24"
+    },
+    {
+      // Demo sign-ups only (DEMO_MODE, src/provision.ts): the shared step-07
+      // branch as stockroom_provisioner (migration 0010), which can only insert
+      // a new company's catalog row and its copy of the demo data. Never used
+      // by a tool. Caching off. Locally: CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_PROVISION_HYPERDRIVE.
+      "binding": "PROVISION_HYPERDRIVE",
+      "id": "940210a6b8534c6a8d3cbfb9558b54de"
+    },
+    {
+      // The same role on the retailer project's step-07 branch, for demo
+      // sign-ups that choose the enterprise plan.
+      "binding": "PROVISION_HYPERDRIVE_RETAILER",
+      "id": "98f5588bdf7c488287c0d286553c4f9c"
+    }
+  ],
+  // Workers KV caches each company's settings (src/settings.ts) under
+  // tenantKey(ctx, "settings") = "org:<orgId>:settings", for up to 5 minutes.
+  // Neon is the source of truth; an update deletes the cached copy.
+  "kv_namespaces": [
+    {
+      // Create with: pnpm exec wrangler kv namespace create learn-mcp-step-07-settings
+      "binding": "SETTINGS_CACHE",
+      "id": "490d6a94e3944694b0cfaf6f4e010943"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, companies, members, OAuth clients, consents
+  // and the signing keys. Business data never goes here.
+  "d1_databases": [
+    {
+      // Create with: pnpm exec wrangler d1 create learn-mcp-step-07-auth, then paste its id here.
+      "binding": "DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "db60c1b9-6438-49cf-8cf1-3d60ea1bd8ae",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
