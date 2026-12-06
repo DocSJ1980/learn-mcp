@@ -1,0 +1,99 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-08",
+  "main": "src/index.ts",
+  // Node.js compatibility is on by default from 2026-08-04, so no nodejs_compat flag.
+  // Today (2026-12-06 UTC) is newer than the newest date workerd supports (even the
+  // latest release, 1.20261203.1, stops at 2026-12-04),
+  // so this is the latest date the local runtime and tests can run.
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  "vars": {
+    // The public address of this Worker. Better Auth uses it as the OAuth issuer, and
+    // `${BETTER_AUTH_URL}/mcp` is the resource every access token is bound to.
+    // .dev.vars overrides it with http://localhost:8787 for local development.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-08.iffybutt1990.workers.dev",
+    // Identity providers the operator approves for company single sign-on,
+    // comma-separated origins, e.g. "https://dev-123.okta.com". Empty: no SSO.
+    "SSO_IDP_ORIGINS": "",
+    // "true" on this demo deployment: every new account's company is named
+    // after the email, can be put on the enterprise plan from the sign-up page,
+    // and gets the demo sales data, through the provisioner role
+    // (src/provision.ts); invitations need no email verification. Anything
+    // else switches all of that off (the operator scripts then do it).
+    "DEMO_MODE": "true",
+    // Which embedder the search uses (src/embeddings.ts): "workers-ai" is bge-m3
+    // through the AI binding below. The tests set "test", a deterministic
+    // stand-in that needs no network (vitest.config.ts).
+    "EMBEDDINGS": "workers-ai"
+  },
+  // Workers AI, for embeddings: env.AI.run("@cf/baai/bge-m3", { text }) returns
+  // 1,024 numbers per text (field guide F4). Used to embed each search question
+  // and the documents an admin adds. Free up to 10,000 neurons a day; bge-m3
+  // uses 1,075 neurons per million tokens. `pnpm dev` calls the real model
+  // remotely, so it needs a Wrangler login; the tests never call it.
+  "ai": { "binding": "AI" },
+  // Business data lives in Neon Postgres, reached only through Hyperdrive,
+  // which keeps a pool of warm connections to Neon and lends one to each request.
+  // The config "learn-mcp-step-08" connects as the connector role stockroom_app
+  // (no BYPASSRLS, can't change the schema) to the step-08 branch, the
+  // production branch, and was created with --caching-disabled: a cached result
+  // is keyed by the SQL text and its parameters, not by the company set inside
+  // the transaction, so it could hand one company another's rows (lesson 19.9).
+  // The password lives in the Hyperdrive config, never in this file.
+  // Locally, `pnpm dev` connects straight to the step-08-dev branch instead,
+  // with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from .env.
+  "hyperdrive": [
+    {
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-08 --caching-disabled --connection-string=<stockroom_app's step-08 string>
+      "binding": "HYPERDRIVE",
+      "id": "41958acf370f45b186bdcf15577ac7e6"
+    },
+    {
+      // The enterprise tier (TENANCY.md): the retailer's own Neon project,
+      // learn-mcp-retailer, branch step-08, again as stockroom_app and with
+      // caching off. The tenant router reaches it only for a company whose
+      // tenants catalog row names this binding. Locally, `pnpm dev` uses
+      // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_RETAILER from .env.
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-08-retailer --caching-disabled --connection-string=<stockroom_app's string>
+      "binding": "HYPERDRIVE_RETAILER",
+      "id": "bf2e5352d2c54d418144b09c70455dce"
+    },
+    {
+      // Demo sign-ups only (DEMO_MODE, src/provision.ts): the shared step-08
+      // branch as stockroom_provisioner (migration 0010), which can only insert
+      // a new company's catalog row and its copy of the demo data. Never used
+      // by a tool. Caching off. Locally: CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_PROVISION_HYPERDRIVE.
+      "binding": "PROVISION_HYPERDRIVE",
+      "id": "93048d7376df4fb0b8b54ab025dfa1d1"
+    },
+    {
+      // The same role on the retailer project's step-08 branch, for demo
+      // sign-ups that choose the enterprise plan.
+      "binding": "PROVISION_HYPERDRIVE_RETAILER",
+      "id": "d5b61dffd71744cab846d0bcbb997e41"
+    }
+  ],
+  // Workers KV caches each company's settings (src/settings.ts) under
+  // tenantKey(ctx, "settings") = "org:<orgId>:settings", for up to 5 minutes.
+  // Neon is the source of truth; an update deletes the cached copy.
+  "kv_namespaces": [
+    {
+      // Create with: pnpm exec wrangler kv namespace create learn-mcp-step-08-settings
+      "binding": "SETTINGS_CACHE",
+      "id": "2fc761bac3c24185b7b1171a900c8b78"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, companies, members, OAuth clients, consents
+  // and the signing keys. Business data never goes here.
+  "d1_databases": [
+    {
+      // Create with: pnpm exec wrangler d1 create learn-mcp-step-08-auth, then paste its id here.
+      "binding": "DB",
+      "database_name": "learn-mcp-step-08-auth",
+      "database_id": "555abc98-bc7b-443d-afda-0f39364152a8",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

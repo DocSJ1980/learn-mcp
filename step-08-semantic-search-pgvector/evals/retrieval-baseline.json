@@ -1,0 +1,4 @@
+{
+  "@cf/baai/bge-m3": { "foundInTopThree": 10, "abstainedWhenItShould": 2 },
+  "test-lexicon-v1": { "foundInTopThree": 10, "abstainedWhenItShould": 2 }
+}

@@ -1,0 +1,17 @@
+{
+  "about": "The fixed retrieval question set (book lesson 19.16). Six questions per company: five the policies answer, asked in a user's own words, and one they don't. 'expected' is the passage that must come back in the top three (document_id and line), or \"abstain\". 'shared' is the shared-plan template (policies/shared), 'enterprise' the enterprise-plan template (policies/enterprise). Run with: pnpm eval:retrieval (real model) or the tests (test embedder).",
+  "questions": [
+    { "id": "s1", "company": "shared", "question": "Can I knock 20 percent off for a brand-new customer?", "expected": { "document_id": "discounts", "line": 4 } },
+    { "id": "s2", "company": "shared", "question": "Does a 22% markdown need anyone to approve it?", "expected": { "document_id": "discounts", "line": 2 } },
+    { "id": "s3", "company": "shared", "question": "The customer already opened the box; can they still get a refund?", "expected": { "document_id": "returns", "line": 2 } },
+    { "id": "s4", "company": "shared", "question": "How many days does a shop get to pay our invoice?", "expected": { "document_id": "credit-terms", "line": 1 } },
+    { "id": "s5", "company": "shared", "question": "A shop hasn't paid us for three weeks. Can we keep sending it orders?", "expected": { "document_id": "credit-terms", "line": 4 } },
+    { "id": "s6", "company": "shared", "question": "What will the weather be in Lahore tomorrow?", "expected": "abstain" },
+    { "id": "e1", "company": "enterprise", "question": "Can a first-time buyer get any price cut on their first order?", "expected": { "document_id": "discounts", "line": 4 } },
+    { "id": "e2", "company": "enterprise", "question": "Who has to sign off a 15% discount?", "expected": { "document_id": "discounts", "line": 2 } },
+    { "id": "e3", "company": "enterprise", "question": "A delivery arrived broken. How soon do we have to report it?", "expected": { "document_id": "returns", "line": 3 } },
+    { "id": "e4", "company": "enterprise", "question": "What payment terms do our customers get on an invoice?", "expected": { "document_id": "credit-terms", "line": 1 } },
+    { "id": "e5", "company": "enterprise", "question": "Can a customer send back chilled goods after delivery?", "expected": { "document_id": "returns", "line": 6 } },
+    { "id": "e6", "company": "enterprise", "question": "Who was the best cricket captain ever?", "expected": "abstain" }
+  ]
+}
