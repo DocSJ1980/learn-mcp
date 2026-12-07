@@ -1,0 +1,64 @@
+{
+  "name": "learn-mcp-step-09",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:widgets": "node scripts/build-widgets.ts",
+    "widgets:host": "pnpm build:widgets && node scripts/widget-host.ts",
+    "dev": "pnpm build:widgets && wrangler dev",
+    "deploy": "pnpm build:widgets && wrangler deploy",
+    "typecheck": "pnpm build:widgets && wrangler types && tsc && tsc -p widgets",
+    "test": "pnpm build:widgets && vitest run",
+    "auth:schema": "pnpm dlx auth@1.7.29 generate --config scripts/auth-schema.config.ts --output migrations/0001_better_auth.sql --yes",
+    "db:migrate:local": "wrangler d1 migrations apply learn-mcp-step-09-auth --local",
+    "seed:local": "node scripts/seed-test-users.mjs",
+    "db:migrate": "node --env-file=.env scripts/migrate.ts",
+    "db:migrate:all": "node --env-file=.env scripts/migrate-all.ts",
+    "db:tenant:set": "node --env-file=.env scripts/tenant-set.ts",
+    "db:seed:org": "node --env-file=.env scripts/seed-org.ts",
+    "auth:verify-email": "node scripts/verify-email.ts",
+    "db:sessions": "node --env-file=.env scripts/db-sessions.ts",
+    "db:where": "node --env-file=.env scripts/db-where.ts",
+    "embed": "node --env-file=.env scripts/embed.ts",
+    "eval:retrieval": "node --env-file=.env scripts/eval-retrieval.ts",
+    "eval:product-codes": "node --env-file=.env scripts/eval-product-codes.ts",
+    "explain:search": "node --env-file=.env scripts/explain-search.ts",
+    "db:test:up": "podman run -d --name learn-mcp-pgvector -p 127.0.0.1:5434:5432 -e POSTGRES_HOST_AUTH_METHOD=trust docker.io/pgvector/pgvector:0.8.7-pg18",
+    "db:test:start": "podman start learn-mcp-pgvector"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
+    "@better-auth/sso": "1.7.29",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.1",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

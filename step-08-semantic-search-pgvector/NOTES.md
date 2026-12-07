@@ -105,25 +105,25 @@ pnpm deploy
 
 ## Screenshots
 
-`claude.png` and `chatgpt.png` are grids of all the screenshots below, at full size. I made them with a small script kept outside this repo.
+`claude.png` and `chatgpt.png` are each a grid of my screenshots at full size, three to a row, read left to right and top to bottom. I made them with a small script kept outside this repo.
 
-Claude (the Claude user, company "Stockroom", shared plan):
+**`claude.png`** (the Claude user, company "Stockroom", shared plan):
 
-- `claude-signin.png`: our "Allow access?" page for Claude, naming the company, Stockroom.
-- `claude-signin-2.png`: Claude Desktop's "One last check" before it opens the connection.
-- `claude-1.png`: "Can I give a brand-new customer 20% off their first order?" No: at most 10% on a first order, citing Discounts, line 4, with lines 1 and 2 explaining why approval doesn't help. One of Claude's two calls failed and it retried. Then "staff annual leave" abstains (best match 0.403, below the 0.5 threshold).
-- `claude-2.png`: "What do we sell for washing clothes?" finds Laundry Powder 1kg (SR-1011), and "Do we stock SR-1013?" finds Saffron 1g by its code. Then "How much discount can a sales rep give without approval?": up to 15%, Discounts, line 1.
-- `claude-3.png`: as admin, adding a "Delivery" policy with `add_policy_document`, then "When does an order placed in the morning ship?" cites Delivery, line 1.
+1. Row 1, left: our "Allow access?" page for Claude, naming the company, Stockroom.
+2. Row 1, middle: Claude Desktop's "One last check" before it opens the connection.
+3. Row 1, right: "Can I give a brand-new customer 20% off their first order?" No: at most 10% on a first order, citing Discounts, line 4, with lines 1 and 2 explaining why approval doesn't help. One of Claude's two calls failed and it retried. Then "staff annual leave" abstains (best match 0.403, below the 0.5 threshold).
+4. Row 2, left: "What do we sell for washing clothes?" finds Laundry Powder 1kg (SR-1011), and "Do we stock SR-1013?" finds Saffron 1g by its code. Then "How much discount can a sales rep give without approval?": up to 15%, Discounts, line 1.
+5. Row 2, middle: as admin, adding a "Delivery" policy with `add_policy_document`, then "When does an order placed in the morning ship?" cites Delivery, line 1.
 
-ChatGPT (the Codex app, my ChatGPT client, as bilal@bigretail.test, company "Bigretail", enterprise plan):
+**`chatgpt.png`** (the Codex app, my ChatGPT client, as bilal@bigretail.test, company "Bigretail", enterprise plan):
 
-- `chatgpt-signin.png`: the sign-up page with **Enterprise: your data in its own database** chosen.
-- `chatgpt-signin-2.png`: our "Allow access?" page for ChatGPT, naming Bigretail.
-- `chatgpt-1.png`: the same first-order question. No: a new customer's first order gets no discount, Discounts, line 4, with the `search_sales_policy` result expanded.
-- `chatgpt-2.png`: "staff annual leave" abstains, and the answer says the policies don't cover it. Then the washing-clothes product search.
-- `chatgpt-3.png`: Saffron by its code SR-1013, then "How much discount can a sales rep give without approval?": up to 10% in this company, Discounts, line 1.
-- `chatgpt-4.png`: adding the "Delivery" policy as Bigretail's admin.
-- `chatgpt-5.png`: "When does an order placed in the morning ship?" cites Delivery, line 1, from Bigretail's own document.
+1. Row 1, left: the sign-up page with **Enterprise: your data in its own database** chosen.
+2. Row 1, middle: our "Allow access?" page for ChatGPT, naming Bigretail.
+3. Row 1, right: the same first-order question. No: a new customer's first order gets no discount, Discounts, line 4, with the `search_sales_policy` result expanded.
+4. Row 2, left: "staff annual leave" abstains, and the answer says the policies don't cover it. Then the washing-clothes product search.
+5. Row 2, middle: Saffron by its code SR-1013, then "How much discount can a sales rep give without approval?": up to 10% in this company, Discounts, line 1.
+6. Row 2, right: adding the "Delivery" policy as Bigretail's admin.
+7. Row 3, left: "When does an order placed in the morning ship?" cites Delivery, line 1, from Bigretail's own document.
 
 ## Practice
 
