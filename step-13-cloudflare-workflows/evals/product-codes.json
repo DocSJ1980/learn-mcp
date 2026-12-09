@@ -1,0 +1,11 @@
+{
+  "about": "Prompt 7's trial of search by words beside search by meaning, for find_products. Three questions name a product by its code (codes carry no meaning an embedding can learn) and three describe it in words, to check that adding search by words doesn't make the meaning questions worse. 'expected' is the product that must be in the top three. Run with: pnpm eval:product-codes.",
+  "questions": [
+    { "id": "c1", "kind": "code", "query": "Do we stock SR-1011?", "expected": "Laundry Powder 1kg" },
+    { "id": "c2", "kind": "code", "query": "What is the list price of SR-1005?", "expected": "Desi Ghee 1kg" },
+    { "id": "c3", "kind": "code", "query": "Show me product SR-1013", "expected": "Saffron 1g" },
+    { "id": "m1", "kind": "meaning", "query": "something for washing clothes", "expected": "Laundry Powder 1kg" },
+    { "id": "m2", "kind": "meaning", "query": "what do we sell for making chai?", "expected": "Black Tea 950g" },
+    { "id": "m3", "kind": "meaning", "query": "a costly spice that colours biryani", "expected": "Saffron 1g" }
+  ]
+}
