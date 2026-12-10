@@ -1,0 +1,185 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-15",
+  // Each free Cloudflare account allows 10 Hyperdrive configs. Steps 01-08 and 09-11
+  // filled two accounts, so steps 12 and 13 deploy to a third one. Pinned, so a deploy can
+  // never land in another account.
+  "account_id": "9cad0817f35f6b641a98a44121657c23",
+  "main": "src/index.ts",
+  // Node.js compatibility is on by default from 2026-08-04, so no nodejs_compat flag.
+  // Today (2026-12-09 UTC) is newer than the newest date this step's pinned workerd
+  // (1.20261127.1, the version wrangler 4.169.1 and the Vitest plugin use) supports,
+  // so this is the latest date the local runtime and tests can run.
+  "compatibility_date": "2026-12-04",
+  "observability": { "enabled": true },
+  // The skill files (src/skills/) are bundled into the Worker as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "vars": {
+    // The public address of this Worker. Better Auth uses it as the OAuth issuer, and
+    // `${BETTER_AUTH_URL}/mcp` is the resource every access token is bound to.
+    // .dev.vars overrides it with http://localhost:8787 for local development.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-15.jennieaussie135-cad.workers.dev",
+    // Identity providers the operator approves for company single sign-on,
+    // comma-separated origins, e.g. "https://dev-123.okta.com". Empty: no SSO.
+    "SSO_IDP_ORIGINS": "",
+    // "true" on this demo deployment: every new account's company is named
+    // after the email, can be put on the enterprise plan from the sign-up page,
+    // and is offered sample data by the first tool that needs it
+    // (src/provision.ts); invitations need no email verification. Anything
+    // else switches all of that off (the operator scripts then do it).
+    "DEMO_MODE": "true",
+    // Which embedder the search uses (src/embeddings.ts): "workers-ai" is bge-m3
+    // through the AI binding below. The tests set "test", a deterministic
+    // stand-in that needs no network (vitest.config.ts).
+    "EMBEDDINGS": "workers-ai"
+  },
+  // Workers AI, for embeddings: env.AI.run("@cf/baai/bge-m3", { text }) returns
+  // 1,024 numbers per text (field guide F4). Used to embed each search question
+  // and the documents an admin adds. Free up to 10,000 neurons a day; bge-m3
+  // uses 1,075 neurons per million tokens. `pnpm dev` calls the real model
+  // remotely, so it needs a Wrangler login; the tests never call it.
+  "ai": { "binding": "AI" },
+  // Business data lives in Neon Postgres, reached only through Hyperdrive,
+  // which keeps a pool of warm connections to Neon and lends one to each request.
+  // The config "learn-mcp-step-15" connects as the connector role stockroom_app
+  // (no BYPASSRLS, can't change the schema) to the step-15 branch, the
+  // production branch, and was created with --caching-disabled: a cached result
+  // is keyed by the SQL text and its parameters, not by the company set inside
+  // the transaction, so it could hand one company another's rows (lesson 19.9).
+  // The password lives in the Hyperdrive config, never in this file.
+  // Locally, `pnpm dev` connects straight to the step-15-dev branch instead,
+  // with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from .env.
+  "hyperdrive": [
+    {
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-15 --caching-disabled --connection-string=<stockroom_app's step-15 string>
+      "binding": "HYPERDRIVE",
+      "id": "50cbcd0220b147779dfbd4b2961d4bdf"
+    },
+    {
+      // The enterprise tier (TENANCY.md): the retailer's own Neon project,
+      // learn-mcp-retailer (in the new Neon account), branch step-15, again as stockroom_app and with
+      // caching off. The tenant router reaches it only for a company whose
+      // tenants catalog row names this binding. Locally, `pnpm dev` uses
+      // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_RETAILER from .env.
+      // Create with: pnpm exec wrangler hyperdrive create learn-mcp-step-15-retailer --caching-disabled --connection-string=<stockroom_app's string>
+      "binding": "HYPERDRIVE_RETAILER",
+      "id": "0167d986343f45c09f5f99cd5b7616c0"
+    }
+  ],
+  // Workers KV caches each company's settings (src/settings.ts) under
+  // tenantKey(ctx, "settings") = "org:<orgId>:settings", for up to 5 minutes.
+  // Neon is the source of truth; an update deletes the cached copy.
+  "kv_namespaces": [
+    {
+      // Create with: pnpm exec wrangler kv namespace create learn-mcp-step-15-settings
+      "binding": "SETTINGS_CACHE",
+      "id": "b17962bd1d014f6e909f759422c5e966"
+    }
+  ],
+  // One UserState object per user per company (src/user-state.ts): the draft
+  // order and the write rate limit. Defined in this same Worker; the migration
+  // creates the class with SQLite storage, which the free plan includes.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Bulk order imports (IMPORTS.md). bulk_import_orders is the producer; this
+  // same Worker's queue() handler (src/index.ts) is the consumer of both queues.
+  // Both names carry the step number: a queue has one consumer, so a later step
+  // that copied this config unchanged would otherwise take this step's messages.
+  // Created with:
+  //   pnpm exec wrangler queues create learn-mcp-step-15-order-imports
+  //   pnpm exec wrangler queues create learn-mcp-step-15-order-imports-dlq
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-15-order-imports" },
+      // Step 15 (EVENTS.md): create_order and submit_draft send one message here
+      // after their transaction commits; the consumer publishes the outbox.
+      { "binding": "EVENTS", "queue": "learn-mcp-step-15-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-15-order-imports",
+        // Up to 5 messages (5 × 50 rows) per call of queue(). Each message is
+        // one Neon transaction, so 5 keeps one invocation short.
+        "max_batch_size": 5,
+        // Or fewer, if 5 seconds pass first: a small import starts at once.
+        "max_batch_timeout": 5,
+        // A message that fails (Neon asleep, a network blip) is tried again up
+        // to 3 more times; row mistakes are recorded, not retried.
+        "max_retries": 3,
+        // Wait 30 seconds before each retry, so a waking database has time.
+        "retry_delay": 30,
+        // After the last retry the message moves here instead of being lost.
+        "dead_letter_queue": "learn-mcp-step-15-order-imports-dlq",
+        // At most 2 consumers at once, so a big import never opens more than
+        // 2 connections to Neon at a time (Hyperdrive's pool stays free for /mcp).
+        "max_concurrency": 2
+      },
+      {
+        // The dead-letter consumer marks a dead message's rows failed, so the
+        // import still finishes (with no consumer, messages would sit here
+        // for 24 hours on the free plan, then be deleted, and the import
+        // would wait forever).
+        "queue": "learn-mcp-step-15-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 60,
+        "max_concurrency": 1
+      },
+      {
+        // Step 15: publishes each company's new events to its members' webhook
+        // subscriptions. Created with:
+        //   pnpm exec wrangler queues create learn-mcp-step-15-events
+        //   pnpm exec wrangler queues create learn-mcp-step-15-events-dlq
+        "queue": "learn-mcp-step-15-events",
+        "max_batch_size": 10,
+        // Events should go out fast, so wait at most 1 second to fill a batch.
+        "max_batch_timeout": 1,
+        // A failed webhook is tried again 3 more times (30 s, 60 s, 90 s later);
+        // subscriptions that already got an event skip it.
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-15-events-dlq",
+        "max_concurrency": 2
+      },
+      {
+        // After the retries, mark the events published (logged as given up):
+        // they stay readable through events/poll and list_recent_events.
+        "queue": "learn-mcp-step-15-events-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "max_concurrency": 1
+      }
+    ]
+  },
+  // Step 15: the outbox sweeper. Every 10 minutes it re-queues any company
+  // whose events committed but were never queued (the send after the commit
+  // failed), so no event is lost. Free plan: up to 5 cron triggers per account.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // Year-end sales reports (REPORTS.md): the SalesReportWorkflow class in
+  // src/report-workflow.ts, defined and bound in this same Worker.
+  // start_sales_report creates an instance (its ID is the report ID),
+  // get_report_status reads its state and approve_report sends it the approval
+  // event. The name carries the step number, so a later step's copy of this
+  // config gets its own Workflow and never touches this step's runs. Nothing to
+  // create by hand: `wrangler deploy` registers the Workflow.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-15-sales-report",
+      "binding": "SALES_REPORTS",
+      "class_name": "SalesReportWorkflow"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, companies, members, OAuth clients, consents
+  // and the signing keys. Business data never goes here.
+  "d1_databases": [
+    {
+      // Create with: pnpm exec wrangler d1 create learn-mcp-step-15-auth, then paste its id here.
+      "binding": "DB",
+      "database_name": "learn-mcp-step-15-auth",
+      "database_id": "9ee7130b-5534-41ef-900e-e6acb96928e5",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

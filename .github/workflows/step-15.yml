@@ -1,0 +1,52 @@
+# Step 15's checks on every push and pull request in this fork that touches the
+# step: the widget build, the type check and every test (events, the report Workflow runs and tasks, widgets, cross-tenant
+# suites), including step 8's retrieval question set
+# (evals/retrieval.json) scored with the deterministic test embedder
+# (test/retrieval-eval.test.ts). The build fails if "found in the top three" or
+# "abstained when it should" drops below evals/retrieval-baseline.json.
+#
+# No secrets and no network beyond installing packages: the tests run their own
+# Postgres with pgvector (the service below, the same pgvector as Neon), and
+# remoteBindings is off, so nothing reaches Cloudflare, Workers AI or Neon.
+name: step-15
+
+on:
+  push:
+    paths: ["step-15-events/**", ".github/workflows/step-15.yml"]
+  pull_request:
+    paths: ["step-15-events/**", ".github/workflows/step-15.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-15-events
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        # The tests expect it where `pnpm db:test:up` puts it locally.
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: step-15-events/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
