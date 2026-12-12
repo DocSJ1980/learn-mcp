@@ -1,0 +1,69 @@
+/* Shared by every widget. The host's style variables (applied at run time by
+   useHostStyles) win; the values after each comma are fallbacks for a host that
+   sends none, in light and in dark. */
+:root {
+  color-scheme: light dark;
+  --bg: var(--color-background-primary, #ffffff);
+  --bg-soft: var(--color-background-secondary, #f4f4f5);
+  --text: var(--color-text-primary, #18181b);
+  --text-soft: var(--color-text-secondary, #52525b);
+  --border: var(--color-border-primary, #d4d4d8);
+  --accent: var(--color-text-info, #2563eb);
+  --danger: var(--color-text-danger, #b91c1c);
+  --success: var(--color-text-success, #15803d);
+  --radius: var(--border-radius-md, 8px);
+  --font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+:root[data-theme="dark"] {
+  --bg: var(--color-background-primary, #18181b);
+  --bg-soft: var(--color-background-secondary, #27272a);
+  --text: var(--color-text-primary, #f4f4f5);
+  --text-soft: var(--color-text-secondary, #a1a1aa);
+  --border: var(--color-border-primary, #3f3f46);
+  --accent: var(--color-text-info, #60a5fa);
+  --danger: var(--color-text-danger, #f87171);
+  --success: var(--color-text-success, #4ade80);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--text); font: 14px/1.45 var(--font); }
+.card { padding: 12px 14px; }
+header { margin-bottom: 8px; }
+h1 { font-size: 15px; margin: 0; font-weight: var(--font-weight-semibold, 600); }
+.muted { color: var(--text-soft); font-size: 12px; margin: 2px 0 0; }
+.error { color: var(--danger); margin: 8px 0; }
+.success { color: var(--success); margin: 8px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
+th { background: var(--bg-soft); font-weight: var(--font-weight-medium, 500); font-size: 12px; color: var(--text-soft); }
+tr:last-child td { border-bottom: none; }
+.num { text-align: right; }
+.toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.spacer { flex: 1; }
+button {
+  font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer; color: var(--text);
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+label { display: block; font-size: 12px; color: var(--text-soft); margin: 8px 0 3px; }
+select, input {
+  font: inherit; width: 100%; padding: 5px 8px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.line { display: grid; grid-template-columns: 1fr 80px auto; gap: 6px; align-items: end; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .bar { fill: var(--accent); }
+.chart .bar:hover { opacity: 0.8; }
+.chart text { fill: var(--text-soft); font-size: 11px; }
+.chart .value { fill: var(--text); }
+.totals { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+.totals strong { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+.progress { height: 8px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 4px 0; }
+.progress > div { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+.progress.stopped > div { background: var(--text-soft); }
