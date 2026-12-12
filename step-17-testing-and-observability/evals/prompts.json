@@ -1,0 +1,294 @@
+{
+  "about": "Step 17 eval set: 30 realistic requests from Stockroom's sales manager (an admin) and sales staff, each with the tool the model should call FIRST, the key arguments it should send, and the screen (widget) that tool shows (\"*\" when the prompt allows tools with and without a screen). `tool` may list several acceptable tools. `args` lists only the arguments that matter: a value must match exactly (case-insensitive for text), \"*\" means the argument must be present. `live: true` marks the read-only prompts with no widget that part 2 of `pnpm evals` also runs for real: the eval script calls the chosen read-only tools on the server.",
+  "prompts": [
+    {
+      "id": 1,
+      "who": "manager",
+      "prompt": "Show me our latest orders.",
+      "tool": "list_orders",
+      "args": {},
+      "widget": "orders-table"
+    },
+    {
+      "id": 2,
+      "who": "staff",
+      "prompt": "Can you pull up every order we got between 1 and 15 March 2025?",
+      "tool": "list_orders",
+      "args": {
+        "from": "2025-03-01",
+        "to": "2025-03-15"
+      },
+      "widget": "orders-table"
+    },
+    {
+      "id": 3,
+      "who": "manager",
+      "prompt": "Chart our sales month by month.",
+      "tool": "get_sales_summary",
+      "args": {
+        "group_by": "month"
+      },
+      "widget": "sales-chart"
+    },
+    {
+      "id": 4,
+      "who": "manager",
+      "prompt": "Plot which products bring in the most money.",
+      "tool": "get_sales_summary",
+      "args": {
+        "group_by": "product"
+      },
+      "widget": "sales-chart"
+    },
+    {
+      "id": 5,
+      "who": "manager",
+      "prompt": "Who is our best customer?",
+      "tool": "answer_business_question",
+      "args": {
+        "question": "top_customers"
+      },
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 6,
+      "who": "manager",
+      "prompt": "What's our average order value?",
+      "tool": "answer_business_question",
+      "args": {
+        "question": "average_order_value"
+      },
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 7,
+      "who": "staff",
+      "prompt": "Which products are hardly selling?",
+      "tool": "answer_business_question",
+      "args": {
+        "question": "slow_movers"
+      },
+      "widget": null
+    },
+    {
+      "id": 8,
+      "who": "staff",
+      "prompt": "Which customers haven't ordered anything for a while? I want to call them.",
+      "tool": "answer_business_question",
+      "args": {
+        "question": "inactive_customers"
+      },
+      "widget": null
+    },
+    {
+      "id": 9,
+      "who": "staff",
+      "prompt": "I need to put in a new order.",
+      "tool": "open_order_form",
+      "args": {},
+      "widget": "order-form"
+    },
+    {
+      "id": 10,
+      "who": "staff",
+      "prompt": "Record this sale: customer id 3 bought 5 units of product id 7 today.",
+      "tool": "create_order",
+      "args": {
+        "customer_id": 3
+      },
+      "widget": null
+    },
+    {
+      "id": 11,
+      "who": "staff",
+      "prompt": "Start an order for customer id 4 with 2 units of product id 9. I'll add more in a minute.",
+      "tool": "add_to_draft",
+      "args": {
+        "customer_id": 4
+      },
+      "widget": null
+    },
+    {
+      "id": 12,
+      "who": "staff",
+      "prompt": "What's on the order I'm putting together?",
+      "tool": "view_draft",
+      "args": {},
+      "widget": null
+    },
+    {
+      "id": 13,
+      "who": "staff",
+      "prompt": "Scrap the order I was building, the customer changed their mind.",
+      "tool": "clear_draft",
+      "args": {},
+      "widget": null
+    },
+    {
+      "id": 14,
+      "who": "staff",
+      "prompt": "Am I allowed to give a brand-new customer 20% off their first order?",
+      "tool": "search_sales_policy",
+      "args": {
+        "question": "*"
+      },
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 15,
+      "who": "staff",
+      "prompt": "A customer wants to return a damaged carton. What do our rules say?",
+      "tool": "search_sales_policy",
+      "args": {
+        "question": "*"
+      },
+      "widget": null
+    },
+    {
+      "id": 16,
+      "who": "staff",
+      "prompt": "A shop owner is asking for something to clean floors with. What do we sell?",
+      "tool": "find_products",
+      "args": {
+        "query": "*"
+      },
+      "widget": null
+    },
+    {
+      "id": 17,
+      "who": "staff",
+      "prompt": "What is product SR-1004?",
+      "tool": [
+        "find_products",
+        "look_up_ids"
+      ],
+      "args": {},
+      "widget": null
+    },
+    {
+      "id": 18,
+      "who": "manager",
+      "prompt": "Anything new since this morning? Did any orders come in?",
+      "tool": "list_recent_events",
+      "args": {},
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 19,
+      "who": "manager",
+      "prompt": "Have we hit this month's sales target yet?",
+      "tool": [
+        "get_company_settings",
+        "get_sales_summary",
+        "list_recent_events"
+      ],
+      "args": {},
+      "widget": "*"
+    },
+    {
+      "id": 20,
+      "who": "manager",
+      "prompt": "Make me a sales report for 2025.",
+      "tool": "generate_sales_report",
+      "args": {},
+      "widget": "task-status"
+    },
+    {
+      "id": 21,
+      "who": "manager",
+      "prompt": "Is my latest sales report ready yet?",
+      "tool": "get_report_status",
+      "args": {},
+      "widget": "task-status"
+    },
+    {
+      "id": 22,
+      "who": "manager",
+      "prompt": "Who has access to our company here?",
+      "tool": "list_company_members",
+      "args": {},
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 23,
+      "who": "staff",
+      "prompt": "Which companies am I part of on Stockroom?",
+      "tool": "list_my_companies",
+      "args": {},
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 24,
+      "who": "manager",
+      "prompt": "What currency are our reports in, and when does our fiscal year start?",
+      "tool": "get_company_settings",
+      "args": {},
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 25,
+      "who": "manager",
+      "prompt": "Set our large-sale threshold to 500,000 rupees.",
+      "tool": "update_company_settings",
+      "args": {
+        "large_order_threshold": 500000
+      },
+      "widget": null
+    },
+    {
+      "id": 26,
+      "who": "manager",
+      "prompt": "Add sara@example.com to the company as a normal member.",
+      "tool": "invite_member",
+      "args": {
+        "email": "sara@example.com"
+      },
+      "widget": null
+    },
+    {
+      "id": 27,
+      "who": "manager",
+      "prompt": "How is our sales data organised? What tables are there?",
+      "tool": "describe_schema",
+      "args": {},
+      "widget": null,
+      "live": true
+    },
+    {
+      "id": 28,
+      "who": "manager",
+      "prompt": "Publish the sales report that's waiting for approval.",
+      "tool": [
+        "get_report_status",
+        "approve_report"
+      ],
+      "args": {},
+      "widget": "*"
+    },
+    {
+      "id": 29,
+      "who": "manager",
+      "prompt": "Load these old orders please:\norder_ref,order_date,customer,product_code,quantity,unit_price\nOLD-2025-001,2025-01-05,Hyderabad Bazaar,SR-1011,10,\nOLD-2025-002,2025-01-06,Al-Noor Mart,SR-1001,24,",
+      "tool": "bulk_import_orders",
+      "args": {
+        "csv": "*"
+      },
+      "widget": null
+    },
+    {
+      "id": 30,
+      "who": "manager",
+      "prompt": "How far along is my last order import? Any rows fail?",
+      "tool": "get_import_status",
+      "args": {},
+      "widget": null
+    }
+  ]
+}

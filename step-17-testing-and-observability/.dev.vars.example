@@ -1,0 +1,35 @@
+# Copy this file to .dev.vars for local development. Never commit .dev.vars.
+
+# Local address of `pnpm run dev`. Overrides the deployed URL in cloudflare.config.ts.
+BETTER_AUTH_URL=http://localhost:8787
+
+# Signs sessions and encrypts the token-signing keys stored in D1.
+# Generate one with: openssl rand -base64 32
+# In production, set it with: pnpm exec cf workers secrets update BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+
+# Seals the confirmations of destructive tools (step 16, src/confirmations.ts).
+# A different random value from BETTER_AUTH_SECRET: openssl rand -base64 32
+# In production, set it with: pnpm exec cf workers secrets update CONFIRM_SECRET
+CONFIRM_SECRET=replace-with-another-random-32-byte-secret
+
+# Passwords for the local test users that scripts/seed-test-users.mjs creates.
+# Use throwaway values; they are only for your local server.
+TEST_USER_PASSWORD=replace-with-a-throwaway-password
+
+# No database connection strings here: .dev.vars becomes the Worker's
+# environment in `pnpm dev`, and the Worker reaches Neon only through its
+# HYPERDRIVE binding. The Neon strings live in .env (see .env.example).
+
+# Tests never use Neon: they create their own database on a local Postgres 18 with pgvector
+# (pnpm db:test:up). Set this only to use another test server.
+# TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5434/postgres
+
+# Step 17 evals (pnpm evals, scripts/evals.ts). Never commit real values.
+# The model runs on Ollama Cloud: put OLLAMA_CLOUD_API_KEY in .env (see .env.example).
+# A throwaway account only the evals use; it is created on first run.
+EVAL_EMAIL=evals@example.test
+EVAL_PASSWORD=replace-with-a-throwaway-password
+# Optional: the staging server and the model.
+# EVAL_SERVER_URL=https://learn-mcp-step-17.<your-subdomain>.workers.dev/mcp
+# EVAL_MODEL=deepseek-v4.1-flash
